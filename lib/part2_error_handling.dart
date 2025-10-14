@@ -1,26 +1,33 @@
-// lib/part2_error_handling.dart
-// Part 2: Error handling with Future
+// File: lib/part2_error_handling.dart
+// Member 3 – Part 2: Graceful error handling with Future and async/await
 
 import 'dart:async';
 
-Future<String> fetchDataWithError() async {
-  // Simulate a 2s async operation that fails.
-  return await Future.delayed(const Duration(seconds: 2), () {
-    throw Exception('Simulated network failure'); // <-- error on purpose
-  });
+/// Simulates an asynchronous operation that always fails after a 2-second delay.
+Future<String> fetchDataWithError() {
+  return Future.delayed(
+    const Duration(seconds: 2),
+    () => throw Exception('Simulated failure'),
+  );
 }
 
-Future<void> main() async {
-  print('Starting Part 2 test...');
+/// Calls [fetchDataWithError] and handles any exception that may occur.
+/// Uses async-await syntax with try–on–catch to elegantly catch errors.
+Future<void> safeFetchAndPrint() async {
+  print('Attempting to fetch data...');
   try {
-    final result = await fetchDataWithError(); // await a Future
-    print('Result: $result'); // (won’t be reached in this demo)
-  } on Exception catch (e, st) {
-    // Catch and print a friendly error message
-    print('Caught error: $e');
-    // Optional: log the stack trace for debugging
-    // print(st);
+    final result = await fetchDataWithError();
+    print('Fetch result: $result');
+  } on Exception catch (e) {
+    print('Error caught during fetch: $e');
   } finally {
-    print('Done.');
+    print('safeFetchAndPrint completed.');
   }
+}
+
+/// The entry point of the application.
+/// Demonstrates that the asynchronous error does not block continued execution.
+void main() {
+  safeFetchAndPrint();
+  print('Main continues even if fetch fails.');
 }
